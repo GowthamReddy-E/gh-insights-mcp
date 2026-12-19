@@ -7,7 +7,7 @@ from mcp.server.mcpserver import Context
 
 from gh_insights_mcp.client import GitHubError, q
 from gh_insights_mcp.tools import _shapes as S
-from gh_insights_mcp.tools._common import Registrar, clamp, gh, truncate
+from gh_insights_mcp.tools._common import Registrar, body_text, clamp, gh
 
 
 def register(t: Registrar) -> None:
@@ -33,7 +33,7 @@ def register(t: Registrar) -> None:
             r = await c.get_json(f"{base}/releases/latest")
         out = S.release(r)
         out["target"] = r.get("target_commitish")
-        out["body"] = truncate(r.get("body") or "", max_body_chars)
+        out["body"] = body_text(r.get("body") or "", max_body_chars)
         return out
 
     @t.read

@@ -105,8 +105,7 @@ def register(t: Registrar) -> None:
                                    item_key="jobs")
         out = S.run(r)
         out.update(pick(r, "path", "run_started_at"))
-        if r.get("pull_requests"):
-            out["pull_requests"] = [p.get("number") for p in r["pull_requests"]]
+        out["pull_requests"] = S.run_prs(r)
         out["jobs"] = [S.job(j) for j in jobs]
         return out
 

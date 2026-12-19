@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from gh_insights_mcp.tools._common import labels, pick, truncate
+from gh_insights_mcp.tools._common import body_text, labels, pick
 
 
 def login(u: Any) -> str | None:
@@ -63,6 +63,15 @@ def run(r: dict) -> dict:
     return out
 
 
+def run_prs(r: dict) -> list[int]:
+    """PR numbers of a workflow run, only those in the run's own repository. (For some events
+    GitHub also lists PRs of forks whose head matches the branch; those numbers are meaningless
+    here.)"""
+    own = ((r.get("repository") or {}).get("url") or "").lower()
+    return [p["number"] for p in r.get("pull_requests") or []
+            if not own or ((p.get("base") or {}).get("repo") or {}).get("url", "").lower() == own]
+
+
 def job(j: dict) -> dict:
     out = pick(j, "id", "name", "status", "conclusion", "started_at", "completed_at", "html_url",
                "runner_name")
@@ -84,7 +93,7 @@ def release(r: dict) -> dict:
 def comment(c: dict, max_chars: int = 2000) -> dict:
     out = pick(c, "id", "created_at", "updated_at", "html_url")
     out["author"] = login(c.get("user"))
-    out["body"] = truncate(c.get("body") or "", max_chars)
+    out["body"] = body_text(c.get("body") or "", max_chars)
     return out
 
 

@@ -161,3 +161,25 @@ def test_error_excerpt_prefers_actions_error_markers():
     assert lines[0] == "step"
     blocks = error_excerpt(lines, context=1)
     assert len(blocks) == 1 and "##[error]Process completed" in blocks[0]["text"]
+
+
+def test_body_text_drops_template_comments():
+    from gh_insights_mcp.tools._common import body_text
+
+    body = "<!-- fill this in\nplease -->\nFixes #1\n\n\n\n<!-- hidden -->Done"
+    assert body_text(body) == "Fixes #1\n\nDone"
+    assert body_text(None) == ""
+
+
+def test_logs_lose_color_codes():
+    assert strip_timestamps("2026-01-01T00:00:00.1Z \x1b[36;1mrun\x1b[0m") == ["run"]
+
+
+def test_run_prs_keeps_only_this_repos_prs():
+    from gh_insights_mcp.tools._shapes import run_prs
+
+    own = "https://api.github.com/repos/cli/cli"
+    run = {"repository": {"url": own}, "pull_requests": [
+        {"number": 5, "base": {"repo": {"url": own}}},
+        {"number": 1, "base": {"repo": {"url": "https://api.github.com/repos/fork/cli"}}}]}
+    assert run_prs(run) == [5]

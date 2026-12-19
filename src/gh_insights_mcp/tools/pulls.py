@@ -13,6 +13,7 @@ from gh_insights_mcp.tools import _shapes as S
 from gh_insights_mcp.tools._common import (
     MAX_TEXT_CHARS,
     Registrar,
+    body_text,
     clamp,
     gh,
     pick,
@@ -79,7 +80,7 @@ def register(t: Registrar) -> None:
             out["milestone"] = p["milestone"].get("title")
         if p.get("auto_merge"):
             out["auto_merge"] = p["auto_merge"].get("merge_method")
-        out["body"] = truncate(p.get("body") or "", max_body_chars)
+        out["body"] = body_text(p.get("body") or "", max_body_chars)
         return out
 
     @t.read

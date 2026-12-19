@@ -8,6 +8,8 @@ Sibling project with the same architecture: `../Jenkins_mcp`.
 - Setup: `python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"`
 - Test: `.venv/bin/pytest -q`. Lint: `.venv/bin/ruff check .`
 - Run (stdio): `.venv/bin/gh-insights-mcp` (reads `GITHUB_*` env vars or `.env`)
+- Live check (real GitHub, read-only, token from env/.env): `.venv/bin/python scripts/live_check.py`
+  (`LIVE_REPO=owner/name` to change the sample repo; full output in /tmp/gh-insights-live.json)
 - README tool tables: `.venv/bin/python scripts/gen_tool_tables.py` (paste into README)
 
 ## Layout

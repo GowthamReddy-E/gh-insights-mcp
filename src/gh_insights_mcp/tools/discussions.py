@@ -6,7 +6,7 @@ from __future__ import annotations
 from mcp.server.mcpserver import Context
 
 from gh_insights_mcp.client import GitHubError
-from gh_insights_mcp.tools._common import Registrar, clamp, gh, truncate
+from gh_insights_mcp.tools._common import Registrar, body_text, clamp, gh
 
 
 def _owner_name(ctx: Context, repo: str) -> tuple[str, str]:
@@ -80,13 +80,13 @@ def register(t: Registrar) -> None:
             "id": d["id"], "number": d["number"], "title": d["title"],
             "author": (d.get("author") or {}).get("login"),
             "category": (d.get("category") or {}).get("name"), "answered": d.get("isAnswered"),
-            "body": truncate(d.get("body") or "", 8000), "html_url": d.get("url"),
+            "body": body_text(d.get("body") or "", 8000), "html_url": d.get("url"),
             "comment_count": d["comments"]["totalCount"],
             "comments": [{"id": cm["id"], "author": (cm.get("author") or {}).get("login"),
                           "is_answer": cm.get("isAnswer"),
-                          "body": truncate(cm.get("body") or "", 2000),
+                          "body": body_text(cm.get("body") or "", 2000),
                           "replies": [{"author": (r.get("author") or {}).get("login"),
-                                       "body": truncate(r.get("body") or "", 800)}
+                                       "body": body_text(r.get("body") or "", 800)}
                                       for r in (cm.get("replies") or {}).get("nodes") or []]}
                          for cm in d["comments"]["nodes"]],
         }

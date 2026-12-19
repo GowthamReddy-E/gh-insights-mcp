@@ -22,6 +22,7 @@ from gh_insights_mcp.client import GitHubError, qpath
 from gh_insights_mcp.tools import _shapes as S
 from gh_insights_mcp.tools._common import (
     Registrar,
+    body_text,
     clamp,
     error_excerpt,
     gather_limited,
@@ -216,7 +217,7 @@ def register(t: Registrar) -> None:
 
         return {
             "pr": {**S.pull(p), "head_sha": head_sha,
-                   "body": truncate(p.get("body") or "", 3000)},
+                   "body": body_text(p.get("body") or "", 3000)},
             "size": {"files": p.get("changed_files"), "additions": p.get("additions"),
                      "deletions": p.get("deletions"), "commits": p.get("commits")},
             "areas": dict(areas.most_common(10)),
@@ -265,9 +266,7 @@ def register(t: Registrar) -> None:
                                 branch=r.get("head_branch") or None,
                                 created=f"<{r['created_at']}"), ([], False)),
         ])
-        out: dict = {"run": {**S.run(r), "workflow": r.get("name"),
-                             "pull_requests": [x.get("number") for x in
-                                               r.get("pull_requests") or []]},
+        out: dict = {"run": {**S.run(r), "pull_requests": S.run_prs(r)},
                      "jobs_total": len(jobs),
                      "jobs_failed": [j["name"] for j in failed],
                      "jobs_cancelled": [j["name"] for j in jobs
@@ -327,7 +326,7 @@ def register(t: Registrar) -> None:
                 if run.get("event") == "pull_request":
                     continue
                 latest.setdefault(run["workflow_id"], run)
-            failing = [{"workflow": x.get("name"), **S.run(x)} for x in latest.values()
+            failing = [S.run(x) for x in latest.values()
                        if x.get("conclusion") in FAILED]
             return {"repo": full, "branch": info["default_branch"],
                     "workflows_checked": len(latest), "failing": failing}
@@ -483,7 +482,7 @@ def register(t: Registrar) -> None:
             notes = await optional(c.post(f"{base_path}/releases/generate-notes",
                                           {"tag_name": next_tag, "previous_tag_name": base,
                                            "target_commitish": head}))
-            out["draft_notes"] = truncate(notes.get("body") or "", 6000) \
+            out["draft_notes"] = body_text(notes.get("body"), 6000) \
                 if "unavailable" not in notes else notes
         blockers = []
         if checks["state"] == "failure":

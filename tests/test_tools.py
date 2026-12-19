@@ -229,6 +229,8 @@ async def test_get_commit_checks_combines_runs_and_statuses():
     out = await call("get_commit_checks", {"repo": "o/r", "ref": "abc"})
     assert out["state"] == "failure" and out["failing"] == ["test"]
     assert out["pending"] == ["lint"] and out["total"] == 3
+    assert [x["name"] for x in out["check_runs"]] == ["test", "lint"]  # green ones: names only
+    assert out["check_runs_by_conclusion"] == {"failure": 1, "in_progress": 1}
 
 
 @respx.mock

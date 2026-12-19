@@ -9,7 +9,7 @@ from mcp.server.mcpserver import Context
 from pydantic import BaseModel, Field
 
 from gh_insights_mcp.tools import _shapes as S
-from gh_insights_mcp.tools._common import Registrar, clamp, gh, pick, truncate
+from gh_insights_mcp.tools._common import Registrar, body_text, clamp, gh, pick, truncate
 
 
 class InlineComment(BaseModel):
@@ -58,7 +58,7 @@ def register(t: Registrar) -> None:
                 latest[who] = r.get("state")
         return {"latest_by_reviewer": latest, "reviews": [
             {"id": r.get("id"), "reviewer": S.login(r.get("user")), "state": r.get("state"),
-             "submitted_at": r.get("submitted_at"), "body": truncate(r.get("body") or "", 1500),
+             "submitted_at": r.get("submitted_at"), "body": body_text(r.get("body") or "", 1500),
              "commit": (r.get("commit_id") or "")[:12]} for r in items]}
 
     @t.read
@@ -78,7 +78,7 @@ def register(t: Registrar) -> None:
                 "resolved": th.get("isResolved"), "outdated": th.get("isOutdated"),
                 "comments": [{"id": cm.get("databaseId"),
                               "author": (cm.get("author") or {}).get("login"),
-                              "body": truncate(cm.get("body") or "", 1500)} for cm in comments],
+                              "body": body_text(cm.get("body") or "", 1500)} for cm in comments],
             })
         return {"total": len(threads),
                 "unresolved": sum(1 for th in threads if not th.get("isResolved")),

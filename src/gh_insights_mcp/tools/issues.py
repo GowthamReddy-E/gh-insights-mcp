@@ -9,7 +9,14 @@ from mcp.server.mcpserver import Context
 
 from gh_insights_mcp.client import GitHubError, q
 from gh_insights_mcp.tools import _shapes as S
-from gh_insights_mcp.tools._common import Registrar, clamp, gather_limited, gh, pick, truncate
+from gh_insights_mcp.tools._common import (
+    Registrar,
+    body_text,
+    clamp,
+    gather_limited,
+    gh,
+    pick,
+)
 
 
 async def _empty() -> tuple[list, bool]:
@@ -72,7 +79,7 @@ def register(t: Registrar) -> None:
             c.paginate(f"{base}/timeline", limit=100),
         ])
         out = S.issue(issue)
-        out["body"] = truncate(issue.get("body") or "", max_body_chars)
+        out["body"] = body_text(issue.get("body") or "", max_body_chars)
         out["reactions"] = issue.get("reactions")
         out["locked"] = issue.get("locked")
         out["comments"] = [S.comment(x) for x in comments[0]]

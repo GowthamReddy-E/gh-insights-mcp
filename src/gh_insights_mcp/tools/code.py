@@ -33,6 +33,7 @@ async def commit_checks(ctx: Context, repo: str, ref: str, limit: int = 100) -> 
         c.get_json(f"{base}/commits/{qpath(ref)}/status"),
     ])
     checks = [S.check_run(r) for r in runs[0]]
+    truncated = runs[1]
     statuses = [pick(s, "context", "state", "description", "target_url")
                 for s in status.get("statuses") or []]
     bad = {"failure", "timed_out", "cancelled", "action_required", "startup_failure"}
@@ -42,8 +43,18 @@ async def commit_checks(ctx: Context, repo: str, ref: str, limit: int = 100) -> 
     pending += [s["context"] for s in statuses if s.get("state") == "pending"]
     state = "failure" if failing else "pending" if pending else (
         "success" if checks or statuses else "none")
+    green = {"success", "skipped", "neutral"}
+    counts: dict[str, int] = {}
+    for x in checks:
+        key = x.get("conclusion") or x.get("status") or "unknown"
+        counts[key] = counts.get(key, 0) + 1
     return {"state": state, "failing": failing, "pending": pending,
-            "total": len(checks) + len(statuses), "check_runs": checks, "statuses": statuses}
+            "total": len(checks) + len(statuses), "truncated": truncated,
+            "check_runs_by_conclusion": counts,
+            # full details only where they matter; green checks are just names
+            "check_runs": [x for x in checks if x.get("conclusion") not in green],
+            "passed": [x["name"] for x in checks if x.get("conclusion") in green],
+            "statuses": statuses}
 
 
 def register(t: Registrar) -> None:

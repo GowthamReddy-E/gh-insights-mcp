@@ -468,6 +468,7 @@ python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest -q          # unit + end-to-end tests (GitHub mocked with respx)
 .venv/bin/ruff check .
 .venv/bin/python scripts/gen_tool_tables.py   # regenerate the tool tables above
+.venv/bin/python scripts/live_check.py       # run every read tool against real GitHub (read-only)
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), the [usage guide](docs/USAGE.md), the

@@ -348,6 +348,9 @@ class GitHubClient:
         if data.get("errors"):
             msgs = "; ".join(e.get("message", str(e)) for e in data["errors"])
             if not data.get("data"):
+                if any(e.get("type") == "INSUFFICIENT_SCOPES" for e in data["errors"]):
+                    msgs = "(token lacks a scope; for Projects add 'read:project' or "\
+                           "'project') " + msgs
                 raise GitHubError(f"GraphQL error: {msgs}"[:1000])
         return data.get("data") or {}
 

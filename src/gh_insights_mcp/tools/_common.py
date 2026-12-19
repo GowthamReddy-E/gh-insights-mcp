@@ -45,6 +45,18 @@ def truncate(text: str, max_chars: int = MAX_TEXT_CHARS, tail: bool = False) -> 
     return text[:max_chars] + f"\n...[truncated {cut} chars]..."
 
 
+_HTML_COMMENT_RX = re.compile(r"<!--.*?-->", re.DOTALL)
+_BLANK_LINES_RX = re.compile(r"\n{3,}")
+_ANSI_RX = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
+
+def body_text(text: str | None, max_chars: int = MAX_TEXT_CHARS) -> str:
+    """Markdown body for the model: drop hidden <!-- template comments -->, squeeze blank lines,
+    then truncate."""
+    text = _BLANK_LINES_RX.sub("\n\n", _HTML_COMMENT_RX.sub("", text or "")).strip()
+    return truncate(text, max_chars) if text else ""
+
+
 def clamp(n: int, lo: int = 1, hi: int = 100) -> int:
     return max(lo, min(int(n), hi))
 
@@ -183,8 +195,9 @@ ERROR_RX = re.compile(
 
 
 def strip_timestamps(text: str) -> list[str]:
-    """Actions logs prefix each line with an ISO timestamp; drop it to save tokens."""
-    return [_TS_RX.sub("", line) for line in text.splitlines()]
+    """Actions logs prefix each line with an ISO timestamp and may contain terminal color codes;
+    drop both to save tokens."""
+    return [_ANSI_RX.sub("", _TS_RX.sub("", line)) for line in text.splitlines()]
 
 
 def error_excerpt(lines: list[str], context: int = 3, max_blocks: int = 8,
