@@ -41,3 +41,5 @@ Sibling project with the same architecture: `../Jenkins_mcp`.
   return secret values. Review `git diff --staged` before committing.
 - Commits: conventional (`feat:`, `fix:`, `docs:` ...); body sections Description / Root Cause /
   Test Case, then `Fixes: <user or ticket>`. PRs into `gh-insights-mcp-main` use the PR template.
+- Demos: `docs/demo/make_setup_demo.py` generates the README SVGs; rerun it after changing a scene
+  or setup step (`tests/test_demo.py` fails on stale SVGs). Usage guide: `docs/USAGE.md`.

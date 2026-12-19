@@ -48,6 +48,20 @@ and diffs, logs and lists are capped.
 
 ## Quick start
 
+There are two ways to add the server. Both take about 5 minutes. **New here? Read the
+[usage guide](docs/USAGE.md)**: setup, what to ask, prompts, going from read-only to full access,
+and troubleshooting.
+
+<p align="center">
+  <img src="docs/demo/usage-tour.svg" alt="Animated tour: review a PR, find why CI failed, triage issues onto a project, prepare a release, merge with confirmation" width="900">
+</p>
+
+### Option A: clone + `claude mcp add` (Claude Code)
+
+<p align="center">
+  <img src="docs/demo/setup-clone-cli.svg" alt="Animated walkthrough: clone, install, create a GitHub token, claude mcp add, ask what needs attention" width="900">
+</p>
+
 ```bash
 # 1. Install (needs Python 3.11+; on macOS: brew install python@3.12)
 git clone https://github.com/GowthamReddy-E/gh-insights-mcp.git
@@ -69,14 +83,22 @@ claude mcp list        # github: ... ✔ Connected
 
 Then start a new Claude Code session and ask, for example: *"What needs my attention on GitHub?"*
 
-<details>
-<summary>Claude Desktop / Cursor / VS Code (JSON config)</summary>
+### Option B: JSON config, no clone (Claude Desktop, Cursor, VS Code, Claude Code)
+
+<p align="center">
+  <img src="docs/demo/setup-json-config.svg" alt="Animated walkthrough: install uv, create a GitHub token, paste the JSON config, restart and check" width="900">
+</p>
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once (`brew install uv`),
+then paste this into your client's MCP config. `uvx` downloads and runs the server for you:
 
 ```json
 {
   "mcpServers": {
     "github": {
-      "command": "/absolute/path/to/gh-insights-mcp/.venv/bin/gh-insights-mcp",
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/GowthamReddy-E/gh-insights-mcp.git",
+               "gh-insights-mcp"],
       "env": {
         "GITHUB_TOKEN": "github_pat_your_token",
         "GITHUB_READ_ONLY": "true",
@@ -87,8 +109,16 @@ Then start a new Claude Code session and ask, for example: *"What needs my atten
 }
 ```
 
-Remote / shared use: `gh-insights-mcp --transport streamable-http` serves MCP over HTTP.
-</details>
+| Client | Config file |
+|--------|-------------|
+| Claude Desktop (macOS) | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Claude Desktop (Windows) | `%APPDATA%\Claude\claude_desktop_config.json` |
+| Cursor | `~/.cursor/mcp.json` |
+| Claude Code (shared with the team) | `.mcp.json` in the project, or `claude mcp add-json github '<json>'` |
+
+Fully quit and reopen the app after saving. The first start downloads the server (about 25 s);
+later starts are instant. Remote or shared use: `gh-insights-mcp --transport streamable-http`
+serves MCP over HTTP.
 
 ### Example questions
 
@@ -440,7 +470,8 @@ python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/python scripts/gen_tool_tables.py   # regenerate the tool tables above
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [project plan](PROJECT_PLAN.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), the [usage guide](docs/USAGE.md), the
+[demo generator](docs/demo/README.md) and the [project plan](PROJECT_PLAN.md).
 
 ## License
 
