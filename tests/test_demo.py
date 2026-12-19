@@ -34,6 +34,10 @@ def test_demo_svg_is_up_to_date_and_valid(demo):
 @pytest.mark.parametrize("demo,must_show", [
     ("setup-clone-cli", ["1/4", "4/4", "git clone", "claude mcp add github --scope user",
                          "claude mcp list", "GITHUB_READ_ONLY=true"]),
+    ("setup-linux", ["1/4", "4/4", "python3 -m venv .venv", "/.venv/bin/gh-insights-mcp",
+                     "claude mcp list", "~/.cursor/mcp.json"]),
+    ("setup-windows", ["1/4", "4/4", "winget install", "py -3.12 -m venv .venv",
+                       r".venv\Scripts\gh-insights-mcp.exe", "PS&gt; ", "%APPDATA%"]),
     ("setup-json-config", ["1/4", "4/4", "brew install uv", '"command": "uvx"',
                            "gh-insights-mcp.git", '"mcpServers"', "claude_desktop_config.json"]),
     ("usage-tour", ["1/5", "5/5", "analyze_pr", "analyze_workflow_failure",
@@ -51,7 +55,8 @@ def test_demo_has_placeholders_only_and_fits(demo):
     assert not re.search(r"ghp_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9_]{30}", text)
     for _, lines in GEN.DEMOS[demo][1]:
         for kind, line in lines:
-            width = len(line) + (2 if kind in ("cmd", "ask") else 0)
+            prefix = {"cmd": len(GEN.shell_prompt(demo)), "ask": 2}.get(kind, 0)
+            width = len(line) + prefix
             assert width <= MAX_LINE_CHARS, f"too wide ({width}): {line}"
 
 
