@@ -1,0 +1,23 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: ["type:bug"]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool or prompt
+      placeholder: analyze_pr
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the error message. Remove tokens, private repo names and other secrets.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "gh-insights-mcp 0.1.0, Python 3.12, github.com (or GHES 3.x), Claude Code"

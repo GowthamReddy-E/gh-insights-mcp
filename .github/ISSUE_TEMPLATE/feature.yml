@@ -1,0 +1,15 @@
+name: Feature request
+description: A new tool, or a better way to answer a question
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What do you want to ask the assistant?
+      placeholder: "Which PRs in my org have been waiting for review the longest?"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed tool or change (optional)
