@@ -10,6 +10,8 @@ Sibling project with the same architecture: `../Jenkins_mcp`.
 - Run (stdio): `.venv/bin/gh-insights-mcp` (reads `GITHUB_*` env vars or `.env`)
 - Live check (real GitHub, read-only, token from env/.env): `.venv/bin/python scripts/live_check.py`
   (`LIVE_REPO=owner/name` to change the sample repo; full output in /tmp/gh-insights-live.json)
+- Live write check (creates + archives a private sandbox repo, allow-list locked to it):
+  `.venv/bin/python scripts/live_write_check.py`
 - README tool tables: `.venv/bin/python scripts/gen_tool_tables.py` (paste into README)
 
 ## Layout

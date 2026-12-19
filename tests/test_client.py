@@ -183,3 +183,22 @@ def test_run_prs_keeps_only_this_repos_prs():
         {"number": 5, "base": {"repo": {"url": own}}},
         {"number": 1, "base": {"repo": {"url": "https://api.github.com/repos/fork/cli"}}}]}
     assert run_prs(run) == [5]
+
+
+@respx.mock
+async def test_missing_scope_named_even_on_404():
+    respx.post(f"{API}/gists").mock(return_value=httpx.Response(
+        404, json={"message": "Not Found"},
+        headers={"x-accepted-oauth-scopes": "gist", "x-oauth-scopes": "repo, admin:org"}))
+    with pytest.raises(GitHubError) as e:
+        await client().post("/gists", {})
+    assert "token lacks the scope: needs gist, has admin:org, repo" in str(e.value)
+
+
+@respx.mock
+async def test_gist_scope_hint_when_github_sends_no_accepted_scopes():
+    respx.post(f"{API}/gists").mock(return_value=httpx.Response(
+        404, json={"message": "Not Found"},
+        headers={"x-accepted-oauth-scopes": "", "x-oauth-scopes": "repo"}))
+    with pytest.raises(GitHubError, match="needs gist, has repo"):
+        await client().post("/gists", {})

@@ -220,6 +220,7 @@ class GitHubClient:
 
     def _error(self, method: str, url: str, resp: httpx.Response) -> GitHubError:
         status = resp.status_code
+        path = url.removeprefix(self._base_url).split("?", 1)[0]
         try:
             body = resp.json()
         except ValueError:
@@ -232,10 +233,24 @@ class GitHubClient:
                 (e.get("message") or f"{e.get('field')} {e.get('code')}")
                 if isinstance(e, dict) else str(e) for e in errs
             )
-        path = url.removeprefix(self._base_url)
         hint = ""
         h = resp.headers
-        if status == 401:
+        need_scopes = [x.strip() for x in (h.get("x-accepted-oauth-scopes") or "").split(",")
+                       if x.strip()]
+        if not need_scopes and method != "GET":  # GitHub leaves the header empty for these
+            if path.startswith("/gists"):
+                need_scopes = ["gist"]
+            elif "/contents/.github/workflows/" in path:
+                need_scopes = ["workflow"]
+        have_scopes = {x.strip() for x in (h.get("x-oauth-scopes") or "").split(",")
+                       if x.strip()}
+        missing_scope = ("x-oauth-scopes" in h and need_scopes
+                         and not have_scopes.intersection(need_scopes))
+        if missing_scope and status in (403, 404):
+            # classic PATs: GitHub answers 404 (not 403) when the token lacks the scope
+            hint = (f" (token lacks the scope: needs {' or '.join(need_scopes)}, has "
+                    f"{', '.join(sorted(have_scopes)) or 'none'})")
+        elif status == 401:
             hint = " (token missing, expired or revoked; check GITHUB_TOKEN)"
         elif status in (403, 429) and h.get("x-ratelimit-remaining") == "0":
             reset = int(h.get("x-ratelimit-reset", "0") or 0)
