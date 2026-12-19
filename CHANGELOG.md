@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (2026-12-19)
+## 0.1.0 (2026-12-20)
 
 First release.
 
@@ -13,3 +13,6 @@ First release.
 - Auth with a PAT or a GitHub App; GitHub Enterprise Server support
 - Read-only mode, toolset presets, a repository allow-list, an audit log, ETag + TTL caching,
   rate-limit handling, stdio and streamable-http transports
+- Tested live against github.com: 82 of 90 read tools and 64 of 67 write tools
+  (`scripts/live_check.py`, `live_write_check.py`, `live_actions_check.py`)
+- CI on Linux (Python 3.11-3.13), macOS and Windows

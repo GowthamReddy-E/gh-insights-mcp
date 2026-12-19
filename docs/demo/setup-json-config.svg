@@ -30,7 +30,7 @@
 <text x="24" y="158" class="t l20"><tspan fill="#a5d6ff">    &quot;github&quot;: {</tspan></text>
 <text x="24" y="180" class="t l21"><tspan fill="#a5d6ff">      &quot;command&quot;: &quot;uvx&quot;,</tspan></text>
 <text x="24" y="202" class="t l22"><tspan fill="#a5d6ff">      &quot;args&quot;: [&quot;--from&quot;,</tspan></text>
-<text x="24" y="224" class="t l23"><tspan fill="#a5d6ff">               &quot;git+https://github.com/GowthamReddy-E/gh-insights-mcp.git&quot;,</tspan></text>
+<text x="24" y="224" class="t l23"><tspan fill="#a5d6ff">               &quot;git+https://github.com/GowthamReddy-E/gh-insights-mcp.git@v0.1.0&quot;,</tspan></text>
 <text x="24" y="246" class="t l24"><tspan fill="#a5d6ff">               &quot;gh-insights-mcp&quot;],</tspan></text>
 <text x="24" y="268" class="t l25"><tspan fill="#a5d6ff">      &quot;env&quot;: {</tspan></text>
 <text x="24" y="290" class="t l26"><tspan fill="#a5d6ff">        &quot;GITHUB_TOKEN&quot;: &quot;github_pat_your_token&quot;,</tspan></text>
@@ -45,7 +45,7 @@
 <text x="24" y="92" class="t l35"><tspan fill="#d2a8ff"># First start downloads the server (~25 s); later starts are instant.</tspan></text>
 <text x="24" y="114" class="t l36"><tspan fill="#d2a8ff"># The same JSON works in Cursor (~/.cursor/mcp.json) and Claude Code (.mcp.json):</tspan></text>
 <text x="24" y="136" class="t l37" clip-path="url(#c37)"><tspan fill="#3fb950">$ </tspan><tspan fill="#e6edf3">claude mcp list</tspan></text>
-<text x="24" y="158" class="t l38"><tspan fill="#3fb950">github: uvx --from git+.../gh-insights-mcp.git gh-insights-mcp - ✔ Connected</tspan></text>
+<text x="24" y="158" class="t l38"><tspan fill="#3fb950">github: uvx --from git+.../gh-insights-mcp.git@v0.1.0 gh-insights-mcp - ✔ Connected</tspan></text>
 <text x="24" y="180" class="t l39" clip-path="url(#c39)"><tspan fill="#79c0ff">&gt; </tspan><tspan fill="#e6edf3">Is acme/api PR #128 ready to merge?</tspan></text>
 <text x="24" y="202" class="t l40"><tspan fill="#79c0ff">● github - analyze_pr (repo: &quot;acme/api&quot;, number: 128)</tspan></text>
 <text x="24" y="224" class="t l41"><tspan fill="#e6edf3">Not yet: 1 failing check (test) and 2 unresolved review threads.</tspan></text>

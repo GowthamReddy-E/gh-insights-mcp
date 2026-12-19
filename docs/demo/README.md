@@ -14,7 +14,8 @@ python docs/demo/make_setup_demo.py --demo usage-tour --at 20 -o /tmp/frame.svg 
 ```
 
 `tests/test_demo.py` fails if an SVG is out of date with the script, if a line is too wide for the
-window, or if a demo contains something that looks like a real token. Commit the script and the SVGs
+window, if a demo contains something that looks like a real token, or if the JSON demo's `@vX.Y.Z`
+doesn't match the package version (update `VERSION` when releasing). Commit the script and the SVGs
 together. Use placeholders only (`acme/api`, `github_pat_your_token`): never real repo names or
 tokens.
 

@@ -25,6 +25,7 @@ COLORS = {"cmd": "#e6edf3", "prompt": "#3fb950", "out": "#8b949e", "ok": "#3fb95
           "code": "#a5d6ff"}
 
 REPO = "https://github.com/GowthamReddy-E/gh-insights-mcp.git"
+VERSION = "0.1.0"  # the release the JSON demo pins; tests/test_demo.py checks it matches
 
 # Each scene: (title, [(kind, text), ...]). kind "cmd" is typed after a "$ " prompt; "ask" is typed
 # after "> "; everything else appears as output ("code" = file content, "cmd2" = Claude's answer).
@@ -89,7 +90,7 @@ JSON_SCENES = [
         ("code", '    "github": {'),
         ("code", '      "command": "uvx",'),
         ("code", '      "args": ["--from",'),
-        ("code", f'               "git+{REPO}",'),
+        ("code", f'               "git+{REPO}@v{VERSION}",'),
         ("code", '               "gh-insights-mcp"],'),
         ("code", '      "env": {'),
         ("code", '        "GITHUB_TOKEN": "github_pat_your_token",'),
@@ -105,7 +106,8 @@ JSON_SCENES = [
         ("note", "# First start downloads the server (~25 s); later starts are instant."),
         ("note", "# The same JSON works in Cursor (~/.cursor/mcp.json) and Claude Code (.mcp.json):"),
         ("cmd", "claude mcp list"),
-        ("ok", "github: uvx --from git+.../gh-insights-mcp.git gh-insights-mcp - ✔ Connected"),
+        ("ok", f"github: uvx --from git+.../gh-insights-mcp.git@v{VERSION} gh-insights-mcp"
+               " - ✔ Connected"),
         ("ask", "Is acme/api PR #128 ready to merge?"),
         ("tool", '● github - analyze_pr (repo: "acme/api", number: 128)'),
         ("cmd2", "Not yet: 1 failing check (test) and 2 unresolved review threads."),

@@ -97,7 +97,7 @@ then paste this into your client's MCP config. `uvx` downloads and runs the serv
   "mcpServers": {
     "github": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/GowthamReddy-E/gh-insights-mcp.git",
+      "args": ["--from", "git+https://github.com/GowthamReddy-E/gh-insights-mcp.git@v0.1.0",
                "gh-insights-mcp"],
       "env": {
         "GITHUB_TOKEN": "github_pat_your_token",
@@ -117,7 +117,8 @@ then paste this into your client's MCP config. `uvx` downloads and runs the serv
 | Claude Code (shared with the team) | `.mcp.json` in the project, or `claude mcp add-json github '<json>'` |
 
 Fully quit and reopen the app after saving. The first start downloads the server (about 25 s);
-later starts are instant. Remote or shared use: `gh-insights-mcp --transport streamable-http`
+later starts are instant. `@v0.1.0` pins the version: change it to upgrade, or drop it to always
+run the latest commit. Remote or shared use: `gh-insights-mcp --transport streamable-http`
 serves MCP over HTTP.
 
 ### Example questions
