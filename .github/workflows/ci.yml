@@ -17,11 +17,11 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[dev]" -c requirements.lock
+      - run: pip install -e ".[dev]" -c requirements-lock.txt
       - run: ruff check .
       - run: pytest
 
@@ -33,9 +33,9 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install -e ".[dev]" -c requirements.lock
+      - run: pip install -e ".[dev]" -c requirements-lock.txt
       - run: pytest

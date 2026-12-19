@@ -55,6 +55,20 @@ def test_demo_has_placeholders_only_and_fits(demo):
             assert width <= MAX_LINE_CHARS, f"too wide ({width}): {line}"
 
 
+def test_json_demo_pins_the_current_release():
+    from gh_insights_mcp import __version__
+
+    assert GEN.VERSION == __version__
+    assert f"gh-insights-mcp.git@v{__version__}" in GEN.build("setup-json-config")
+
+
+def test_readme_pins_the_current_release():
+    from gh_insights_mcp import __version__
+
+    readme = (DEMO_DIR.parents[1] / "README.md").read_text(encoding="utf-8")
+    assert f"gh-insights-mcp.git@v{__version__}" in readme
+
+
 @pytest.mark.parametrize("demo", list(GEN.DEMOS))
 def test_static_frames_render(demo):
     for t in (1.0, 12.0, 20.0, 28.0):
