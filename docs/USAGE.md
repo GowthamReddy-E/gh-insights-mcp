@@ -15,7 +15,9 @@ This guide walks from first setup to everyday use. For the full tool list see th
    - *Permissions:* start with **Read** on Contents, Issues, Pull requests, Actions, Commit
      statuses, Metadata. Add more later (see [Token permissions](../README.md#token-permissions)).
 2. **Add the server to your client.** Pick one:
-   - **Claude Code, from a clone:** see the [Quick start](../README.md#quick-start).
+   - **Claude Code, from a clone:** see the [Quick start](../README.md#quick-start). It has
+     macOS, Linux and Windows (PowerShell) steps, each with its own walkthrough. On Windows the
+     server is `.venv\Scripts\gh-insights-mcp.exe`; elsewhere `.venv/bin/gh-insights-mcp`.
    - **Any client, no clone:** paste the JSON config with `uvx` (Option B in the README).
 3. **Check it.** `claude mcp list` should show `github: ... ✔ Connected`. Other clients list `github`
    among their connected servers or tools.

@@ -58,6 +58,11 @@ and troubleshooting.
 
 ### Option A: clone + `claude mcp add` (Claude Code)
 
+Pick your OS. Each has its own walkthrough; the steps are the same, only the shell differs.
+
+<details open>
+<summary><b>macOS</b> (zsh / bash)</summary>
+
 <p align="center">
   <img src="docs/demo/setup-clone-cli.svg" alt="Animated walkthrough: clone, install, create a GitHub token, claude mcp add, ask what needs attention" width="900">
 </p>
@@ -81,6 +86,69 @@ claude mcp add github --scope user \
 claude mcp list        # github: ... ✔ Connected
 ```
 
+</details>
+
+<details>
+<summary><b>Linux</b> (bash; Ubuntu, Debian, Fedora, ...)</summary>
+
+<p align="center">
+  <img src="docs/demo/setup-linux.svg" alt="Animated walkthrough on Linux: install Python and git, clone, create a venv, claude mcp add, check the connection" width="900">
+</p>
+
+```bash
+# 1. Install (needs Python 3.11+)
+#    Ubuntu 24.04 / Debian 13: sudo apt install python3 python3-venv git
+#    Fedora:                   sudo dnf install python3 git
+#    Ubuntu 22.04 ships 3.10: use Option B (uv brings its own Python) instead
+git clone https://github.com/GowthamReddy-E/gh-insights-mcp.git
+cd gh-insights-mcp
+python3 -m venv .venv
+.venv/bin/pip install -e .
+
+# 2. Register with Claude Code (read-only to start)
+claude mcp add github --scope user \
+  -e GITHUB_TOKEN=github_pat_your_token \
+  -e GITHUB_READ_ONLY=true \
+  -- "$(pwd)/.venv/bin/gh-insights-mcp"
+
+# 3. Check it
+claude mcp list        # github: ... ✔ Connected
+```
+
+There is no Claude Desktop for Linux; Cursor and VS Code use the JSON config from Option B.
+
+</details>
+
+<details>
+<summary><b>Windows</b> (PowerShell)</summary>
+
+<p align="center">
+  <img src="docs/demo/setup-windows.svg" alt="Animated walkthrough on Windows PowerShell: winget install Python and Git, clone, create a venv, claude mcp add, check the connection" width="900">
+</p>
+
+```powershell
+# 1. Install (needs Python 3.11+); open a new PowerShell window afterwards
+winget install Python.Python.3.12 Git.Git
+git clone https://github.com/GowthamReddy-E/gh-insights-mcp.git
+cd gh-insights-mcp
+py -3.12 -m venv .venv
+.venv\Scripts\pip install -e .
+
+# 2. Register with Claude Code (read-only to start). In PowerShell a backtick ` continues a line
+claude mcp add github --scope user `
+  -e GITHUB_TOKEN=github_pat_your_token `
+  -e GITHUB_READ_ONLY=true `
+  -- "$PWD\.venv\Scripts\gh-insights-mcp.exe"
+
+# 3. Check it
+claude mcp list        # github: ... ✔ Connected
+```
+
+In `cmd.exe` use `^` instead of the backtick and `%CD%` instead of `$PWD`. Paths in JSON
+configs need doubled backslashes: `"C:\\Users\\you\\gh-insights-mcp\\.venv\\Scripts\\gh-insights-mcp.exe"`.
+
+</details>
+
 Then start a new Claude Code session and ask, for example: *"What needs my attention on GitHub?"*
 
 ### Option B: JSON config, no clone (Claude Desktop, Cursor, VS Code, Claude Code)
@@ -89,8 +157,14 @@ Then start a new Claude Code session and ask, for example: *"What needs my atten
   <img src="docs/demo/setup-json-config.svg" alt="Animated walkthrough: install uv, create a GitHub token, paste the JSON config, restart and check" width="900">
 </p>
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once (`brew install uv`),
-then paste this into your client's MCP config. `uvx` downloads and runs the server for you:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once, then paste this into
+your client's MCP config. `uvx` downloads and runs the server (and a matching Python) for you:
+
+| OS | Install uv |
+|----|------------|
+| macOS | `brew install uv` |
+| Linux | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| Windows (PowerShell) | `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` |
 
 ```json
 {
@@ -113,8 +187,14 @@ then paste this into your client's MCP config. `uvx` downloads and runs the serv
 |--------|-------------|
 | Claude Desktop (macOS) | `~/Library/Application Support/Claude/claude_desktop_config.json` |
 | Claude Desktop (Windows) | `%APPDATA%\Claude\claude_desktop_config.json` |
-| Cursor | `~/.cursor/mcp.json` |
+| Cursor (macOS / Linux) | `~/.cursor/mcp.json` |
+| Cursor (Windows) | `%USERPROFILE%\.cursor\mcp.json` |
+| VS Code (any OS) | `.vscode/mcp.json` in the workspace: use `"servers"` instead of `"mcpServers"` and add `"type": "stdio"` |
 | Claude Code (shared with the team) | `.mcp.json` in the project, or `claude mcp add-json github '<json>'` |
+
+If the app says it can't find `uvx` (GUI apps don't always see your shell `PATH`), put the full
+path in `"command"`: `which uvx` on macOS / Linux, or `where.exe uvx` on Windows (usually
+`"C:\\Users\\you\\.local\\bin\\uvx.exe"`; JSON doesn't expand `%USERPROFILE%`).
 
 Fully quit and reopen the app after saving. The first start downloads the server (about 25 s);
 later starts are instant. `@v0.1.0` pins the version: change it to upgrade, or drop it to always
