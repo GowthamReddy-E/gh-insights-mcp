@@ -290,7 +290,7 @@ async def main() -> int:
                     lambda d: None if d.get("archived") else "not archived")
 
     res = R.results
-    OUT.write_text(json.dumps(res, indent=1, default=str))
+    OUT.write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
     counts: dict[str, int] = {}
     for r in res:
         counts[r["status"]] = counts.get(r["status"], 0) + 1

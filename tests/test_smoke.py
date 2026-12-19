@@ -288,6 +288,7 @@ async def test_every_tool_is_tested():
     async with Client(server()) as c:
         names = {t.name for t in (await c.list_tools()).tools}
     tested = {c[0] for c in CASES}
-    text = "".join(p.read_text() for p in pathlib.Path(__file__).parent.glob("test_*.py"))
+    here = pathlib.Path(__file__).parent
+    text = "".join(p.read_text(encoding="utf-8") for p in here.glob("test_*.py"))
     tested |= set(re.findall(r'call(?:_error)?\("(\w+)"', text))
     assert names - tested == set()

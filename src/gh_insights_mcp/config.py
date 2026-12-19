@@ -114,7 +114,7 @@ class Settings(BaseSettings):
         if self.app_private_key:
             return self.app_private_key.get_secret_value().replace("\\n", "\n")
         assert self.app_private_key_path is not None
-        return self.app_private_key_path.read_text()
+        return self.app_private_key_path.read_text(encoding="utf-8")
 
 
 @lru_cache

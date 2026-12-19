@@ -95,11 +95,13 @@ async def test_secondary_rate_limit_retries_once(monkeypatch):
 
 @respx.mock
 async def test_etag_cache_and_write_clears_it():
-    c = client(cache_ttl=0.000001)
+    c = client(cache_ttl=60)
     route = respx.get(f"{API}/x")
     route.side_effect = [httpx.Response(200, json={"v": 1}, headers={"etag": '"abc"'}),
                          httpx.Response(304)]
     assert await c.get_json("/x") == {"v": 1}
+    for key, (_, etag, data) in list(c._cache.items()):  # expire it (no clock dependence)
+        c._cache[key] = (0.0, etag, data)
     assert await c.get_json("/x") == {"v": 1}  # 304 -> served from cache
     assert route.calls[1].request.headers["if-none-match"] == '"abc"'
     respx.post(f"{API}/y").mock(return_value=httpx.Response(201, json={}))

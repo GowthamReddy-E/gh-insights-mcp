@@ -313,7 +313,7 @@ async def main(only: set[str]) -> int:
         await R.run("summarize_activity", {"repo": repo, "days": 7}, need("repo"))
 
     res = R.results
-    OUT.write_text(json.dumps(res, indent=1, default=str))
+    OUT.write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
     tested = {r["tool"] for r in res}
     counts: dict[str, int] = {}
     for r in res:

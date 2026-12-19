@@ -12,6 +12,9 @@ Sibling project with the same architecture: `../Jenkins_mcp`.
   (`LIVE_REPO=owner/name` to change the sample repo; full output in /tmp/gh-insights-live.json)
 - Live write check (creates + archives a private sandbox repo, allow-list locked to it):
   `.venv/bin/python scripts/live_write_check.py`
+- Live Actions check (public sandbox, workflow runs, deployments, projects, gists, fork; needs
+  repo/workflow/project/gist/delete_repo scopes; deletes everything): `scripts/live_actions_check.py`
+- Always pass `encoding="utf-8"` to read_text/write_text/open (Windows CI defaults to cp1252)
 - README tool tables: `.venv/bin/python scripts/gen_tool_tables.py` (paste into README)
 
 ## Layout

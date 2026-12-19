@@ -81,7 +81,7 @@ async def test_write_tools_are_audited(_isolated_env):
     respx.post(f"{R}/issues").mock(return_value=httpx.Response(201, json={
         "number": 5, "title": "t", "state": "open", "user": user("me")}))
     await call("create_issue", {"repo": "o/r", "title": "t", "body": "b"})
-    entry = json.loads(_isolated_env.read_text().splitlines()[-1])
+    entry = json.loads(_isolated_env.read_text(encoding="utf-8").splitlines()[-1])
     assert entry["tool"] == "create_issue" and entry["outcome"] == "ok"
 
 
@@ -567,7 +567,7 @@ async def test_list_commits_filters_by_path():
 async def test_readme_lists_every_tool_with_markers():
     import pathlib
 
-    readme = (pathlib.Path(__file__).parent.parent / "README.md").read_text()
+    readme = (pathlib.Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
     async with Client(server()) as c:
         for t in (await c.list_tools()).tools:
             mark = " 🛑" if t.annotations.destructive_hint else (
