@@ -1,0 +1,26 @@
+name: Release
+
+# Builds the package on a version tag (v1.2.3) and attaches it to a GitHub release.
+# To also publish to PyPI, configure trusted publishing on pypi.org and uncomment the last step.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build && python -m build
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+      # - uses: pypa/gh-action-pypi-publish@release/v1
