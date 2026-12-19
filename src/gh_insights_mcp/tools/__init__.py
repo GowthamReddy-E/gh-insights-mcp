@@ -5,6 +5,8 @@ from mcp.server.mcpserver import MCPServer
 from gh_insights_mcp.audit import AuditLog
 from gh_insights_mcp.tools import (
     actions,
+    admin,
+    api,
     branches,
     code,
     deployments,
@@ -19,6 +21,7 @@ from gh_insights_mcp.tools import (
     releases,
     repos,
     reviews,
+    rulesets,
     security,
     users,
 )
@@ -43,6 +46,9 @@ TOOLSETS = {
     "projects": projects,
     "orgs": orgs,
     "gists": gists,
+    "rulesets": rulesets,
+    "admin": admin,
+    "api": api,
 }
 
 # Presets usable in GITHUB_TOOLSETS (can be mixed with group names)
@@ -53,7 +59,8 @@ PRESETS = {
     "ci": ["insights", "users", "actions", "deployments", "code"],
     "release": ["insights", "users", "repos", "branches", "code", "releases", "actions"],
     "planning": ["insights", "users", "issues", "projects", "discussions"],
-    "security": ["insights", "users", "repos", "security"],
+    "security": ["insights", "users", "repos", "security", "rulesets"],
+    "admin": ["insights", "users", "repos", "branches", "rulesets", "admin", "orgs", "security"],
     "all": list(TOOLSETS),
 }
 

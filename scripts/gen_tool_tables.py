@@ -20,6 +20,9 @@ TITLES = {
     "deployments": "Deployments & environments", "security": "Security",
     "notifications": "Notifications", "discussions": "Discussions",
     "projects": "Projects (v2)", "orgs": "Organizations & teams", "gists": "Gists",
+    "rulesets": "Rulesets & branch protection",
+    "admin": "Administration (access, webhooks, keys, environments, secrets, settings)",
+    "api": "GitHub API passthrough (everything else)",
 }
 
 

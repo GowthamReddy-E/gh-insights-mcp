@@ -46,14 +46,14 @@ servers feel identical to use and maintain.
 | Phase | State |
 |-------|-------|
 | 0 Bootstrap | ✅ done |
-| 1 Read-only MVP | ✅ done (90 read tools, 8 insight tools) |
-| 2 Write workflows | ✅ done (67 write/destructive tools, 6 prompts) |
+| 1 Read-only MVP | ✅ done (105 read tools, 8 insight tools) |
+| 2 Write workflows | ✅ done (105 write/destructive tools, 6 prompts) |
 | 3 Enterprise & auth | ✅ done: GHES, GitHub App auth, allow-list, security tools, ETag cache. Remaining: GHES live test |
 | 4 Polish & distribution | 🟡 partial: streamable-http transport, release workflow. Remaining: PyPI, Docker, MCP registry, demo, resources, Jenkins bridge |
 
-Built: 157 tools in 17 groups (insights, users, repos, branches, code, issues, pulls, reviews,
-actions, releases, deployments, security, notifications, discussions, projects, orgs, gists),
-199 tests, every tool covered. Python package `gh_insights_mcp`, command `gh-insights-mcp`.
+Built: 210 tools in 20 groups (insights, users, repos, branches, code, issues, pulls, reviews,
+actions, releases, deployments, security, notifications, discussions, projects, orgs, gists,
+rulesets, admin, api), 277 tests, every tool covered. Python package `gh_insights_mcp`, command `gh-insights-mcp`.
 Scope grew beyond the first plan (§5) to cover Discussions, Projects v2, deployments and
 environments, gists, orgs and teams, and caches and runners.
 

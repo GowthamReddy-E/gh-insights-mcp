@@ -67,7 +67,7 @@ Prompts are slash commands that run a whole workflow with a good answer format. 
 
 ## 4. Go from read-only to full access
 
-Start with `GITHUB_READ_ONLY=true` (90 tools, nothing can change). When you're comfortable:
+Start with `GITHUB_READ_ONLY=true` (105 tools, nothing can change). When you're comfortable:
 
 1. Give the token write permissions for what you need (Issues, Pull requests, Contents, Actions).
 2. Remove `GITHUB_READ_ONLY` (or set it to `false`) and restart the client.
@@ -81,9 +81,26 @@ in its permission settings. Every change is logged to `~/.gh-insights-mcp/audit.
 tail -n 5 ~/.gh-insights-mcp/audit.jsonl
 ```
 
-## 5. Keep the tool list small (optional)
+## 5. Admin work and anything else GitHub can do
 
-All 157 tools are loaded by default. Fewer tools help the model pick the right one and save
+| You want to… | Say something like | Tools |
+|--------------|--------------------|-------|
+| Protect main | "Protect main in acme/api: PR with 1 approval, CI must pass, no force pushes" | `create_ruleset` |
+| Pause or audit rules | "Disable the protect-main ruleset" / "Which pushes were blocked this week?" | `update_ruleset`, `list_rule_suites` |
+| Why was my push blocked? | "Which rules apply to release/2.0?" | `get_branch_rules` |
+| Give access | "Give @jane write access to acme/api" / "Give team ops maintain" | `add_collaborator`, `set_team_repo_permission` |
+| Secrets | "Set the DEPLOY_TOKEN secret for the prod environment" | `set_secret` (encrypted locally) |
+| Webhooks | "Why isn't our Slack hook getting events? Redeliver the failed ones" | `list_webhook_deliveries`, `redeliver_webhook_delivery` |
+| Harden a repo | "Turn on Dependabot alerts, security updates and push protection" | `set_security_settings` |
+| Anything else | "List our container packages" / "Set the repo's interaction limit" | `github_api_get`, `github_api_request`, `github_graphql` |
+
+Anything without its own tool goes through the passthrough tools. They use the same token,
+read-only mode and `GITHUB_ALLOWED_REPOS`. With an allow-list set, only `/repos/<allowed>/...`
+paths work and raw GraphQL is off.
+
+## 6. Keep the tool list small (optional)
+
+All 210 tools are loaded by default. Fewer tools help the model pick the right one and save
 context. Set `GITHUB_TOOLSETS` to a preset or a list of groups:
 
 ```bash
@@ -92,9 +109,9 @@ GITHUB_TOOLSETS=dev                 # code, PRs, reviews, Actions
 GITHUB_TOOLSETS=triage,projects     # mix presets and groups
 ```
 
-Presets: `dev`, `review`, `triage`, `ci`, `release`, `planning`, `security`, `all`.
+Presets: `dev`, `review`, `triage`, `ci`, `release`, `planning`, `security`, `admin`, `all`.
 
-## 6. GitHub Enterprise and GitHub Apps
+## 7. GitHub Enterprise and GitHub Apps
 
 - **GitHub Enterprise Server:** set `GITHUB_API_URL=https://ghe.example.com/api/v3`. If your
   company uses its own certificate authority and it isn't in the OS trust store, set
@@ -103,7 +120,7 @@ Presets: `dev`, `review`, `triage`, `ci`, `release`, `planning`, `security`, `al
   `GITHUB_APP_PRIVATE_KEY_PATH` and `GITHUB_APP_INSTALLATION_ID`. Tokens refresh automatically.
   Note that `my_work` and notifications need a user token.
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | Symptom | Fix |
 |---------|-----|
@@ -116,7 +133,7 @@ Presets: `dev`, `review`, `triage`, `ci`, `release`, `planning`, `security`, `al
 | The assistant doesn't use the tools | Start a new session after adding the server. Mention "GitHub" and the repo in your question |
 | A tool is missing | It's hidden by `GITHUB_READ_ONLY=true` or by `GITHUB_TOOLSETS` |
 
-## 8. Stay safe
+## 9. Stay safe
 
 - Content from GitHub (issues, PR descriptions, comments, files, logs) is written by other people
   and can contain hidden instructions. The server tells the model to treat it as data, but keep

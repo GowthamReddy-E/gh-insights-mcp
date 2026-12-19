@@ -57,6 +57,15 @@ def body_text(text: str | None, max_chars: int = MAX_TEXT_CHARS) -> str:
     return truncate(text, max_chars) if text else ""
 
 
+def org_path(c: GitHubClient, org: str, *, write: bool = False) -> str:
+    """'/orgs/<org>'. Org-wide writes are refused while GITHUB_ALLOWED_REPOS is set, because
+    they reach beyond the allowed repos."""
+    if write and c.settings.allowed_repo_patterns:
+        raise GitHubError("Organization-wide changes are disabled while GITHUB_ALLOWED_REPOS "
+                          "is set (they affect repos outside the allow-list).")
+    return f"/orgs/{c.owner(org)}"
+
+
 def clamp(n: int, lo: int = 1, hi: int = 100) -> int:
     return max(lo, min(int(n), hi))
 
