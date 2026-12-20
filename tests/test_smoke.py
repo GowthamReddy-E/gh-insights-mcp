@@ -257,6 +257,48 @@ CASES = [
         (G, GQL, [OWNER_ORG, PROJECT, gql({"addProjectV2ItemById": {"item": {"id": "I9"}}})])]),
     ("archive_project_item", {"owner": "acme", "number": 1, "item_id": "I9"}, [
         (G, GQL, [OWNER_ORG, PROJECT, gql({"archiveProjectV2Item": {}})])]),
+    # admin
+    ("list_repo_invitations", {"repo": "o/r"}, [("GET", f"{R}/invitations", [
+        {"id": 1, "invitee": user("j"), "permissions": "write"}])]),
+    ("cancel_repo_invitation", {"repo": "o/r", "invitation_id": 1}, [
+        ("DELETE", f"{R}/invitations/1", None)]),
+    ("list_my_repo_invitations", {}, [("GET", f"{API}/user/repository_invitations", [
+        {"id": 1, "repository": {"full_name": "a/b"}}])]),
+    ("remove_team_repo", {"org": "acme", "team_slug": "t", "repo": "o/r"}, [
+        ("DELETE", f"{API}/orgs/acme/teams/t/repos/o/r", None)]),
+    ("set_team_membership", {"org": "acme", "team_slug": "t", "username": "j"}, [
+        ("PUT", f"{API}/orgs/acme/teams/t/memberships/j", {"state": "active"})]),
+    ("remove_team_member", {"org": "acme", "team_slug": "t", "username": "j"}, [
+        ("DELETE", f"{API}/orgs/acme/teams/t/memberships/j", None)]),
+    ("set_org_membership", {"org": "acme", "username": "j"}, [
+        ("PUT", f"{API}/orgs/acme/memberships/j", {"state": "pending", "role": "member"})]),
+    ("remove_org_member", {"org": "acme", "username": "j"}, [
+        ("DELETE", f"{API}/orgs/acme/members/j", None)]),
+    ("delete_webhook", {"repo": "o/r", "hook_id": 4}, [("DELETE", f"{R}/hooks/4", None)]),
+    ("ping_webhook", {"org": "acme", "hook_id": 4}, [
+        ("POST", f"{API}/orgs/acme/hooks/4/pings", None)]),
+    ("redeliver_webhook_delivery", {"repo": "o/r", "hook_id": 4, "delivery_id": 9}, [
+        ("POST", f"{R}/hooks/4/deliveries/9/attempts", {})]),
+    ("list_deploy_keys", {"repo": "o/r"}, [("GET", f"{R}/keys", [
+        {"id": 1, "title": "ci", "read_only": True, "key": "ssh-ed25519 AA"}])]),
+    ("delete_deploy_key", {"repo": "o/r", "key_id": 1}, [("DELETE", f"{R}/keys/1", None)]),
+    ("list_autolinks", {"repo": "o/r"}, [("GET", f"{R}/autolinks", [
+        {"id": 1, "key_prefix": "J-", "url_template": "https://j/<num>"}])]),
+    ("create_autolink", {"repo": "o/r", "key_prefix": "J-", "url_template": "https://j/<num>"},
+     [("POST", f"{R}/autolinks", {"id": 1, "key_prefix": "J-"})]),
+    ("delete_autolink", {"repo": "o/r", "autolink_id": 1}, [
+        ("DELETE", f"{R}/autolinks/1", None)]),
+    ("delete_environment", {"repo": "o/r", "name": "prod"}, [
+        ("DELETE", f"{R}/environments/prod", None)]),
+    ("delete_actions_variable", {"repo": "o/r", "name": "V", "environment": "prod"}, [
+        ("DELETE", f"{R}/environments/prod/variables/V", None)]),
+    ("get_actions_settings", {"repo": "o/r"}, [
+        ("GET", f"{R}/actions/permissions", {"enabled": True, "allowed_actions": "all"}),
+        ("GET", f"{R}/actions/permissions/workflow", {"default_workflow_permissions": "read"})]),
+    ("get_custom_properties", {"repo": "o/r"}, [("GET", f"{R}/properties/values", [
+        {"property_name": "team", "value": "pay"}])]),
+    ("transfer_repo", {"repo": "o/r", "new_owner": "acme"}, [
+        ("POST", f"{R}/transfer", {"full_name": "acme/r"})]),
 ]
 
 

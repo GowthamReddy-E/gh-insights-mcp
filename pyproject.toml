@@ -23,6 +23,7 @@ dependencies = [
     "pydantic-settings>=2.0",
     "truststore>=0.9",
     "pyjwt[crypto]>=2.8",
+    "pynacl>=1.5",  # encrypt Actions/Dependabot secrets (sealed box)
 ]
 
 [project.optional-dependencies]

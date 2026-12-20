@@ -20,14 +20,14 @@ log = logging.getLogger("gh_insights_mcp.audit")
 
 DEFAULT_PATH = "~/.gh-insights-mcp/audit.jsonl"
 _SECRET_KEY_RX = re.compile(
-    r"pass(word|wd)?|pwd|secret|token|api[_-]?key|private[_-]?key|credential", re.IGNORECASE)
+    r"(?<!by)pass(word|wd)?|pwd|secret|token|api[_-]?key|private[_-]?key|credential", re.IGNORECASE)
 MAX_VALUE_CHARS = 500
 
 
 def redact(value: Any, key: str = "") -> Any:
     """Mask values under secret-looking keys; replace long strings (e.g. file contents) by a
     length + hash, so the log shows *what* changed without storing big or sensitive blobs."""
-    if key and _SECRET_KEY_RX.search(key):
+    if key and _SECRET_KEY_RX.search(key) and not isinstance(value, bool | None):
         return "***"
     if isinstance(value, dict):
         return {k: redact(v, str(k)) for k, v in value.items()}

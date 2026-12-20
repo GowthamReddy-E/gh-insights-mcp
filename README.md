@@ -18,8 +18,17 @@ ways people use it day to day:
   Pages
 - **Security:** Dependabot, code scanning and secret scanning alerts, advisories, SBOM
 - **People and inbox:** notifications, orgs, teams, users, gists, stars, watching
+- **Rulesets and branch protection:** create/update/delete repo and org rulesets (required PRs,
+  status checks, signed commits, linear history, bypass), effective rules per branch, blocked pushes
+- **Administration:** collaborators and invitations, teams and org members, webhooks (with
+  deliveries and redelivery), deploy keys, autolinks, environments with reviewers, encrypted
+  Actions/Dependabot/Codespaces secrets, security and Actions settings, Pages, custom properties,
+  transfer and delete
+- **Everything else:** `github_api_get` / `github_api_request` reach any REST endpoint and
+  `github_graphql` any GraphQL query (Packages, Codespaces, Copilot, billing, ...), with the same
+  read-only mode and allow-list
 
-It has **157 tools in 17 groups**, **6 ready-made prompts**, **8 one-call insight tools** (for
+It has **210 tools in 20 groups**, **6 ready-made prompts**, **8 one-call insight tools** (for
 example `analyze_pr` and `analyze_workflow_failure`), a **read-only mode**, toolset presets, a
 repository allow-list, and an audit log of every change it makes.
 
@@ -223,7 +232,7 @@ serves MCP over HTTP.
 | `GITHUB_TOKEN` | (required, or App auth) | Fine-grained PAT (recommended) or classic PAT |
 | `GITHUB_API_URL` | `https://api.github.com` | GitHub Enterprise Server: `https://ghe.example.com/api/v3` |
 | `GITHUB_GRAPHQL_URL` | derived | Override the GraphQL endpoint (rarely needed) |
-| `GITHUB_READ_ONLY` | `false` | Hide every ✏️ / 🛑 tool (90 read-only tools remain) |
+| `GITHUB_READ_ONLY` | `false` | Hide every ✏️ / 🛑 tool (105 read-only tools remain) |
 | `GITHUB_TOOLSETS` | all | Groups and/or presets, comma-separated (see below) |
 | `GITHUB_DEFAULT_OWNER` | | Lets you say `api` instead of `acme/api` |
 | `GITHUB_ALLOWED_REPOS` | any | Allow-list, e.g. `acme/*,me/dotfiles`; tools refuse other repos |
@@ -245,7 +254,8 @@ A `.env` file in the working directory is read too (see `.env.example`).
 | `ci` | insights, users, actions, deployments, code |
 | `release` | insights, users, repos, branches, code, releases, actions |
 | `planning` | insights, users, issues, projects, discussions |
-| `security` | insights, users, repos, security |
+| `security` | insights, users, repos, security, rulesets |
+| `admin` | insights, users, repos, branches, rulesets, admin, orgs, security |
 | `all` | everything (default) |
 
 Fewer tools means a smaller tool list for the model, which picks the right tool more reliably.
@@ -262,6 +272,11 @@ Fine-grained tokens: grant **only the repositories you need** and these permissi
 | Actions (re-run, dispatch, cancel, variables) | Actions: **Read and write**, Variables: **Read and write** |
 | Security alerts | Dependabot alerts, Code scanning alerts, Secret scanning alerts: **Read** |
 | Projects / Discussions | Projects (org or account permission), Discussions: as needed |
+| Rulesets, branch protection, collaborators, deploy keys, autolinks, security and Actions settings, transfer | Administration: **Read and write** |
+| Webhooks | Webhooks: **Read and write** (org webhooks: organization *Webhooks*) |
+| Secrets / environments / Pages | Secrets, Environments, Pages: **Read and write** (Dependabot secrets: *Dependabot secrets*) |
+| Teams, org members, org rulesets | Organization permissions: *Members*, *Administration* |
+| Delete a repository | Administration: **Read and write** (classic tokens: `delete_repo` scope) |
 
 When a call fails with 403, the error message names the permission GitHub asked for.
 
@@ -513,8 +528,73 @@ call is written to the audit log.
 | `update_gist` ✏️ | Change gist files (name -> new content), delete files, or edit the description. |
 | `delete_gist` 🛑 | Delete a gist. |
 
-Not included on purpose: deleting repositories, changing visibility, editing branch protection,
-reading secret values, force-pushing, and managing org members or billing.
+**Rulesets & branch protection** (`rulesets`, 9 tools)
+
+| Tool | Description |
+|------|-------------|
+| `list_rulesets` | Rulesets of a repo (incl. ones inherited from its org when include_parents) or of an org: id, name, target (branch/tag/push), enforcement (active/evaluate/disabled). |
+| `get_ruleset` | One ruleset in full: conditions (which branches/tags/repos), every rule with its parameters, and who can bypass it. |
+| `get_branch_rules` | Rules that actually apply to a branch, from all rulesets (repo and org), with the ruleset each rule comes from. Answers "why was my push / merge blocked?". |
+| `list_rule_suites` | Recent ruleset evaluations (pushes checked against rulesets): who pushed what and whether it passed, failed or bypassed. Use result='fail' to find blocked pushes. |
+| `create_ruleset` ✏️ | Create a ruleset (the modern branch/tag protection). Defaults protect the default branch against force pushes and deletion; add require_pull_request, required_status_checks (check names, e.g. ["test (3.12)"]), signed commits, linear history. include/exclude are ref patterns: "~DEFAULT_BRANCH", "~ALL", "refs/heads/release/*". Org rulesets: repositories = name patterns (default all). enforcement='disabled' saves it without enforcing; 'evaluate' (dry run, reports what would be blocked) needs GitHub Enterprise. extra_rules and bypass_actors take raw GitHub objects for anything not covered here. |
+| `update_ruleset` ✏️ | Change a ruleset. Only the fields you pass change. rules and bypass_actors REPLACE the whole list: get_ruleset first and send the edited list. Common use: switch enforcement between 'active' and 'disabled' ('evaluate' needs GitHub Enterprise), or add a branch pattern to include. |
+| `delete_ruleset` 🛑 | Delete a ruleset: its protections stop immediately. Confirm with the user; to pause a ruleset instead, update_ruleset(enforcement='disabled'). |
+| `set_branch_protection` 🛑 | Set classic branch protection on one branch. REPLACES the branch's current protection (get_branch shows it). required_approvals=None means no PR required. Rulesets (create_ruleset) are the newer, more flexible option. |
+| `delete_branch_protection` 🛑 | Remove classic branch protection from a branch (anyone with write access can then force-push or delete it). Rulesets are not affected. Confirm with the user. |
+
+**Administration (access, webhooks, keys, environments, secrets, settings)** (`admin`, 40 tools)
+
+| Tool | Description |
+|------|-------------|
+| `get_collaborator_permission` | A user's effective permission on a repo (admin/maintain/write/triage/read/none). |
+| `add_collaborator` ✏️ | Invite a user to a repo (or change an existing collaborator's permission). 'push' is write access. The user must accept the invitation for new access. |
+| `remove_collaborator` 🛑 | Remove a collaborator's access to a repo (they lose access to private repos and their forks of them). Confirm with the user. |
+| `list_repo_invitations` | Pending invitations to a repo (who was invited, with what permission). |
+| `cancel_repo_invitation` ✏️ | Withdraw a pending repo invitation. |
+| `list_my_repo_invitations` | Repo invitations waiting for you to accept. |
+| `respond_to_repo_invitation` ✏️ | Accept (or decline) a repo invitation sent to you. |
+| `create_team` ✏️ | Create a team in an org ('closed' = visible to org members). maintainers are logins that become team maintainers. |
+| `set_team_repo_permission` ✏️ | Give a team access to a repo, or change its permission. |
+| `remove_team_repo` 🛑 | Remove a team's access to a repo. Confirm with the user. |
+| `set_team_membership` ✏️ | Add a user to a team (invites them to the org first if needed) or change role. |
+| `remove_team_member` 🛑 | Remove a user from a team (they stay in the org). Confirm with the user. |
+| `set_org_membership` 🛑 | Invite a user to an org, or change a member's role. 'admin' makes them an org owner (full control): confirm with the user. |
+| `remove_org_member` 🛑 | Remove a user from an org: they lose access to all its private repos. Confirm. |
+| `create_webhook` ✏️ | Create a repo or org webhook. events: e.g. ["push", "pull_request"] (default push; ["*"] = everything). secret signs deliveries (X-Hub-Signature-256); it is never returned. |
+| `update_webhook` ✏️ | Change a webhook's URL, events, secret or active flag (only what you pass). |
+| `delete_webhook` 🛑 | Delete a webhook: the receiving service stops getting events. Confirm. |
+| `ping_webhook` ✏️ | Send a 'ping' event to a webhook to test it; see list_webhook_deliveries. |
+| `list_webhook_deliveries` | Recent deliveries of a webhook with HTTP status and duration: why didn't my service get the event? |
+| `redeliver_webhook_delivery` ✏️ | Send a past webhook delivery again (e.g. after fixing the receiving service). |
+| `list_deploy_keys` | SSH deploy keys of a repo (title, read-only or read-write, last used). |
+| `add_deploy_key` ✏️ | Add an SSH deploy key (public key, e.g. 'ssh-ed25519 AAAA...'). read_only=False lets the key push. |
+| `delete_deploy_key` 🛑 | Delete a deploy key: anything using it loses access. Confirm with the user. |
+| `list_autolinks` | Autolink references (e.g. 'JIRA-123' becomes a link to your tracker). |
+| `create_autolink` ✏️ | Link references like 'JIRA-123' to a URL. url_template must contain <num>, e.g. 'https://jira.example.com/browse/JIRA-<num>'. |
+| `delete_autolink` 🛑 | Delete an autolink reference. Confirm with the user. |
+| `create_or_update_environment` ✏️ | Create or update a deployment environment. reviewers: user logins and/or teams as 'org/team-slug' who must approve deployments (max 6). protected_branches_only: only protected branches may deploy. Passing a field replaces its current value. |
+| `delete_environment` 🛑 | Delete a deployment environment with its secrets, variables and protection rules. Confirm with the user. |
+| `set_secret` ✏️ | Create or update an encrypted secret (Actions, Dependabot or Codespaces) for a repo, a repo environment or an org (visibility applies to org secrets). The value is encrypted locally with GitHub's public key and never returned or logged. |
+| `delete_secret` 🛑 | Delete an encrypted secret. Workflows that use it will fail. Confirm with the user. |
+| `delete_actions_variable` 🛑 | Delete an Actions configuration variable from a repo or environment. Confirm. |
+| `get_security_settings` | Which security features are on for a repo: Dependabot alerts and security updates, secret scanning and push protection, private vulnerability reporting. |
+| `set_security_settings` ✏️ | Turn repo security features on or off (only the ones you pass). Security updates need Dependabot alerts on. Some features need GitHub Advanced Security on private repos. |
+| `get_actions_settings` | Actions settings of a repo: enabled, which actions are allowed, and the default GITHUB_TOKEN permissions for workflows. |
+| `set_actions_settings` ✏️ | Change Actions settings (only what you pass): enable/disable Actions, allowed actions, default GITHUB_TOKEN permissions ('read' is the safe default), and whether workflows may approve PRs. |
+| `configure_pages` ✏️ | Enable or reconfigure GitHub Pages. build_type='workflow' deploys from an Actions workflow; 'legacy' publishes a branch (branch + path). cname sets a custom domain ("" removes it). |
+| `get_custom_properties` | Custom property values of a repo (org-defined metadata like team or tier). |
+| `set_custom_properties` ✏️ | Set custom property values on a repo, e.g. {"team": "payments", "tier": "1"}. null removes a value. Properties must be defined by the org first. |
+| `transfer_repo` 🛑 | Transfer a repo to another user or org. Links redirect, but access changes. Confirm with the user. |
+| `delete_repo` 🛑 | PERMANENTLY delete a repository with its issues, PRs, wiki and releases. Needs the delete_repo scope. confirm_name must repeat the full 'owner/name'. Always confirm with the user first; archive_repo is the reversible alternative. |
+
+**GitHub API passthrough (everything else)** (`api`, 4 tools)
+
+| Tool | Description |
+|------|-------------|
+| `github_api_get` | GET any GitHub REST endpoint, for features without a dedicated tool. path is relative to the API, e.g. path='/repos/o/r/topics', or path='/orgs/acme/packages' with params={"package_type": "container"}. Prefer the dedicated tools: their output is smaller and they handle pagination. |
+| `github_api_request` 🛑 | Call any GitHub REST endpoint that changes something (POST/PUT/PATCH/DELETE), for features without a dedicated tool. Can do anything the token allows, including irreversible changes: say exactly what will happen and confirm with the user first. |
+| `github_graphql` | Run a read-only GitHub GraphQL query (no mutations), for data the REST API and the dedicated tools don't expose well. Ask only for the fields you need and use first:N. |
+| `github_graphql_mutation` 🛑 | Run a GitHub GraphQL mutation, for changes without a dedicated tool. Confirm with the user first: say exactly what it will change. |
 
 ## Prompts
 

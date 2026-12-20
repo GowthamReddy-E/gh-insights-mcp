@@ -1,7 +1,7 @@
 # gh-insights-mcp (GitHub MCP server)
 
 Python 3.11+ MCP server (MCP SDK v2 `MCPServer`, httpx, pydantic-settings) exposing GitHub REST v3
-+ GraphQL v4 as 157 tools in 17 groups plus 6 prompts. Default branch: `gh-insights-mcp-main`.
++ GraphQL v4 as 210 tools in 20 groups plus 6 prompts. Default branch: `gh-insights-mcp-main`.
 Sibling project with the same architecture: `../Jenkins_mcp`.
 
 ## Commands
@@ -14,6 +14,8 @@ Sibling project with the same architecture: `../Jenkins_mcp`.
   `.venv/bin/python scripts/live_write_check.py`
 - Live Actions check (public sandbox, workflow runs, deployments, projects, gists, fork; needs
   repo/workflow/project/gist/delete_repo scopes; deletes everything): `scripts/live_actions_check.py`
+- Live admin check (public sandbox: rulesets, protection, secrets, environments, webhooks, keys,
+  settings, Pages, API passthrough; deleted at the end with delete_repo): `scripts/live_admin_check.py`
 - Always pass `encoding="utf-8"` to read_text/write_text/open (Windows CI defaults to cp1252)
 - README tool tables: `.venv/bin/python scripts/gen_tool_tables.py` (paste into README)
 
