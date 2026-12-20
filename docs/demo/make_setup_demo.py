@@ -25,7 +25,7 @@ COLORS = {"cmd": "#e6edf3", "prompt": "#3fb950", "out": "#8b949e", "ok": "#3fb95
           "code": "#a5d6ff"}
 
 REPO = "https://github.com/GowthamReddy-E/gh-insights-mcp.git"
-VERSION = "0.1.0"  # the release the JSON demo pins; tests/test_demo.py checks it matches
+VERSION = "0.2.0"  # the release the JSON demo pins; tests/test_demo.py checks it matches
 
 # Each scene: (title, [(kind, text), ...]). kind "cmd" is typed after the shell prompt ("$ ", or
 # "PS> " in the Windows demo); "ask" is typed
@@ -60,7 +60,7 @@ CLONE_SCENES = [
         ("cmd", "cd gh-insights-mcp"),
         ("cmd", "python3.12 -m venv .venv"),
         ("cmd", ".venv/bin/pip install -e ."),
-        ("ok", "Successfully installed gh-insights-mcp-0.1.0"),
+        ("ok", "Successfully installed gh-insights-mcp-0.2.0"),
     ]),
     TOKEN_SCENE,
     ("3/4  Register with Claude Code", [
@@ -182,7 +182,7 @@ LINUX_SCENES = [
         ("cmd", "cd gh-insights-mcp"),
         ("cmd", "python3 -m venv .venv"),
         ("cmd", ".venv/bin/pip install -e ."),
-        ("ok", "Successfully installed gh-insights-mcp-0.1.0"),
+        ("ok", "Successfully installed gh-insights-mcp-0.2.0"),
     ]),
     TOKEN_SCENE,
     ("3/4  Register with Claude Code", [
@@ -206,7 +206,7 @@ WINDOWS_SCENES = [
         ("cmd", "cd gh-insights-mcp"),
         ("cmd", "py -3.12 -m venv .venv"),
         ("cmd", r".venv\Scripts\pip install -e ."),
-        ("ok", "Successfully installed gh-insights-mcp-0.1.0"),
+        ("ok", "Successfully installed gh-insights-mcp-0.2.0"),
     ]),
     TOKEN_SCENE,
     ("3/4  Register with Claude Code (PowerShell: ` continues a line)", [

@@ -20,4 +20,4 @@ body:
     id: env
     attributes:
       label: Environment
-      placeholder: "gh-insights-mcp 0.1.0, Python 3.12, github.com (or GHES 3.x), Claude Code"
+      placeholder: "gh-insights-mcp 0.2.0, Python 3.12, github.com (or GHES 3.x), Claude Code"

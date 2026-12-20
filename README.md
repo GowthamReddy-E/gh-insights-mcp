@@ -32,7 +32,7 @@ It has **210 tools in 20 groups**, **6 ready-made prompts**, **8 one-call insigh
 example `analyze_pr` and `analyze_workflow_failure`), a **read-only mode**, toolset presets, a
 repository allow-list, and an audit log of every change it makes.
 
-> **Status:** v0.1.0. Tested with an automated suite (unit tests plus end-to-end tests through a
+> **Status:** v0.2.0. Tested with an automated suite (unit tests plus end-to-end tests through a
 > real MCP client against a mocked GitHub API; every tool is covered).
 
 ## Why another GitHub MCP server?
@@ -181,7 +181,7 @@ your client's MCP config. `uvx` downloads and runs the server (and a matching Py
   "mcpServers": {
     "github": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/GowthamReddy-E/gh-insights-mcp.git@v0.1.0",
+      "args": ["--from", "git+https://github.com/GowthamReddy-E/gh-insights-mcp.git@v0.2.0",
                "gh-insights-mcp"],
       "env": {
         "GITHUB_TOKEN": "github_pat_your_token",
@@ -207,7 +207,7 @@ path in `"command"`: `which uvx` on macOS / Linux, or `where.exe uvx` on Windows
 `"C:\\Users\\you\\.local\\bin\\uvx.exe"`; JSON doesn't expand `%USERPROFILE%`).
 
 Fully quit and reopen the app after saving. The first start downloads the server (about 25 s);
-later starts are instant. `@v0.1.0` pins the version: change it to upgrade, or drop it to always
+later starts are instant. `@v0.2.0` pins the version: change it to upgrade, or drop it to always
 run the latest commit. Remote or shared use: `gh-insights-mcp --transport streamable-http`
 serves MCP over HTTP.
 
@@ -583,7 +583,7 @@ call is written to the audit log.
 | `set_secret` ✏️ | Create or update an encrypted secret (Actions, Dependabot or Codespaces) for a repo, a repo environment or an org (visibility applies to org secrets). The value is encrypted locally with GitHub's public key and never returned or logged. |
 | `delete_secret` 🛑 | Delete an encrypted secret. Workflows that use it will fail. Confirm with the user. |
 | `delete_actions_variable` 🛑 | Delete an Actions configuration variable from a repo or environment. Confirm. |
-| `get_security_settings` | Which security features are on for a repo: Dependabot alerts and security updates, secret scanning and push protection, private vulnerability reporting. |
+| `get_security_settings` | Which security features are on (true/false) for a repo: Dependabot alerts and security updates, secret scanning and push protection, private vulnerability reporting. |
 | `set_security_settings` ✏️ | Turn repo security features on or off (only the ones you pass). Security updates need Dependabot alerts on. Some features need GitHub Advanced Security on private repos. |
 | `get_actions_settings` | Actions settings of a repo: enabled, which actions are allowed, and the default GITHUB_TOKEN permissions for workflows. |
 | `set_actions_settings` ✏️ | Change Actions settings (only what you pass): enable/disable Actions, allowed actions, default GITHUB_TOKEN permissions ('read' is the safe default), and whether workflows may approve PRs. |

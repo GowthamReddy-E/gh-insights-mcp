@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-20)
 
+- Setup for macOS, Linux and Windows (PowerShell) with per-OS animated demos; uv install per
+  OS, VS Code (`"servers"`) and Windows Cursor config paths
 - New `rulesets` group (9 tools): repo and org rulesets (create/update/delete with required PRs,
   status checks, signed commits, linear history, bypass actors), effective rules per branch,
   rule evaluations (blocked pushes), classic branch protection set/delete
@@ -12,6 +14,8 @@
 - New `api` group (4 tools): REST and GraphQL passthrough for every other GitHub feature; respects
   read-only mode and `GITHUB_ALLOWED_REPOS`
 - New `admin` preset; `security` preset includes `rulesets`. 210 tools in 20 groups
+- `get_security_settings` returns true/false for every feature (GitHub's status strings no
+  longer override the Dependabot security-updates flag)
 - Audit log no longer masks booleans under secret-like names (`admins_can_bypass`,
   `secret_scanning`); secret values are still masked
 - Docs: rulesets and webhook-to-Jenkins guides in `docs/USAGE.md`, new example questions,

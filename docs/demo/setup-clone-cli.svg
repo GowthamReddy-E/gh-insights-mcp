@@ -9,7 +9,7 @@
 <text x="24" y="92" class="t l2" clip-path="url(#c2)"><tspan fill="#3fb950">$ </tspan><tspan fill="#e6edf3">cd gh-insights-mcp</tspan></text>
 <text x="24" y="114" class="t l3" clip-path="url(#c3)"><tspan fill="#3fb950">$ </tspan><tspan fill="#e6edf3">python3.12 -m venv .venv</tspan></text>
 <text x="24" y="136" class="t l4" clip-path="url(#c4)"><tspan fill="#3fb950">$ </tspan><tspan fill="#e6edf3">.venv/bin/pip install -e .</tspan></text>
-<text x="24" y="158" class="t l5"><tspan fill="#3fb950">Successfully installed gh-insights-mcp-0.1.0</tspan></text>
+<text x="24" y="158" class="t l5"><tspan fill="#3fb950">Successfully installed gh-insights-mcp-0.2.0</tspan></text>
 <text x="450.0" y="498" text-anchor="middle" class="t title">2/4  Create a GitHub token (fine-grained, read-only to start)</text>
 <text x="24" y="70" class="t l7"><tspan fill="#d2a8ff"># github.com -&gt; Settings -&gt; Developer settings -&gt; Fine-grained tokens</tspan></text>
 <text x="24" y="92" class="t l8"><tspan fill="#d2a8ff">#   -&gt; Generate new token</tspan></text>
