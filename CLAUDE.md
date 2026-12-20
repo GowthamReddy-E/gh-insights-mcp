@@ -29,10 +29,14 @@ Sibling project with the same architecture: `../Jenkins_mcp`.
 - `tools/_common.py`: `compact()` runs on every tool's dict/list output; `gather_limited()` for
   parallel requests; `optional()` so one unavailable section doesn't fail an insight tool;
   log helpers `strip_timestamps()` / `error_excerpt()`
+- `tools/rulesets.py`: rulesets + branch protection (`build_rules()`); `tools/admin.py`: access,
+  webhooks, keys, environments, secrets (`seal()`, PyNaCl), settings; `tools/api.py`: REST/GraphQL
+  passthrough (`api_path()` validates paths and the allow-list); `org_path()` in `_common.py`
+  refuses org-wide writes while `GITHUB_ALLOWED_REPOS` is set
 - `tools/_shapes.py`: slim projections for list outputs (`repo`, `issue`, `pull`, `run`, ...)
 - Tests: `tests/test_tools.py` (detailed, asserts request bodies), `tests/test_insights.py`,
   `tests/test_smoke.py` (table of minimal mocks; also fails if any tool has no test),
-  `tests/test_client.py`, `tests/test_config.py`. GitHub is mocked with `respx`.
+  `tests/test_admin.py` (rulesets/admin/api), `tests/test_client.py`, `tests/test_config.py`. GitHub is mocked with `respx`.
 
 ## Rules
 - Pick the decorator by effect: anything that changes GitHub is write or destructive (read-only

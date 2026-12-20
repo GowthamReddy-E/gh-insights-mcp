@@ -9,7 +9,12 @@ as tools. Code: `src/gh_insights_mcp/`. Tests: `tests/`. Default branch: `gh-ins
 - A tool that changes GitHub registered with `@t.read`. Anything that POSTs/PATCHes/PUTs/DELETEs
   or runs a GraphQL mutation must be `@t.write`; irreversible or high-impact actions (merge,
   delete, cancel, archive, approve deployments, dismiss reviews) must be `@t.destructive`.
-  Exception: `generate_release_notes`, a POST that changes nothing.
+  Exception: `generate_release_notes`, a POST that changes nothing. The raw passthrough
+  `github_api_request` / `github_graphql_mutation` must stay destructive.
+- Org-wide writes not built with `org_path(c, org, write=True)` (it refuses them while
+  `GITHUB_ALLOWED_REPOS` is set), or passthrough paths not validated with `api_path()`.
+- Secret values (`set_secret`) returned, logged, or sent unencrypted. Arguments holding secrets
+  must have a secret-like name (`secret`, `token`, `password`) so the audit log masks them.
 - Expected failures raised as plain `Exception`/`ValueError` inside tools. Use `GitHubError`.
 - Logging, returning or echoing the token, the `Authorization` header or secret values.
 - Repo paths not built with `c.repo()` (skips validation and `GITHUB_ALLOWED_REPOS`), or user

@@ -74,7 +74,7 @@ Start with `GITHUB_READ_ONLY=true` (105 tools, nothing can change). When you're 
 3. Optionally add `GITHUB_ALLOWED_REPOS=acme/*` so tools refuse every other repo.
 
 Tools that change GitHub are marked ✏️ (write) or 🛑 (destructive: merge, delete, cancel,
-archive, approve deployments). Your MCP client asks before running them unless you've allowed them
+archive, approve deployments, delete rulesets/webhooks/secrets, raw API writes). Your MCP client asks before running them unless you've allowed them
 in its permission settings. Every change is logged to `~/.gh-insights-mcp/audit.jsonl`:
 
 ```bash
@@ -97,6 +97,45 @@ tail -n 5 ~/.gh-insights-mcp/audit.jsonl
 Anything without its own tool goes through the passthrough tools. They use the same token,
 read-only mode and `GITHUB_ALLOWED_REPOS`. With an allow-list set, only `/repos/<allowed>/...`
 paths work and raw GraphQL is off.
+
+### Rulesets step by step
+
+Say what you want protected; the assistant maps it to `create_ruleset`:
+
+> "Protect main in acme/api: PRs need 1 approval, the `test` check must pass, no force pushes or
+> deletion, admins can bypass."
+
+| You say | Ruleset option |
+|---------|----------------|
+| "PRs need N approvals" | `require_pull_request`, `required_approvals` |
+| "CI must pass" | `required_status_checks: ["test"]` (the check names shown on a PR) |
+| "no force pushes / no deletion" | `block_force_push`, `block_deletion` (on by default) |
+| "signed commits" / "linear history" | `require_signed_commits`, `require_linear_history` |
+| "for release branches too" | `include: ["~DEFAULT_BRANCH", "refs/heads/release/*"]` |
+| "for every repo in the org" | `org: "acme"` (+ `repositories: ["api-*"]`) |
+| "pause it" | `update_ruleset(enforcement="disabled")` |
+
+Check the result with `get_branch_rules` ("which rules apply to main?"). The `evaluate` (dry
+run) mode is GitHub Enterprise only. Needs the token's Administration: write permission.
+
+### Send GitHub webhooks to Jenkins
+
+Jenkins needs the **GitHub** plugin (or GitHub Branch Source for multibranch jobs). Its endpoint
+is `<JENKINS_URL>/github-webhook/`; keep the trailing slash, or Jenkins may redirect and the
+delivery fails. Ask:
+
+> "Create a webhook on acme/api to https://jenkins.example.com/github-webhook/ for push and
+> pull_request, with a secret."
+
+Then check it: "Ping that webhook and show the deliveries." A working hook shows HTTP 200. In
+Jenkins, enable "GitHub hook trigger for GITScm polling" on the job (multibranch jobs pick up the
+hook automatically), and set the same secret under Manage Jenkins → System → GitHub.
+
+**GitHub must be able to reach Jenkins.** github.com sends webhooks from the public internet, so
+a Jenkins on a private/corporate network (e.g. a `10.x` address) never receives them; every
+delivery times out. Options: use your company's GitHub Enterprise (inside the same network), a
+relay or public ingress approved by your IT, or let Jenkins poll GitHub instead (multibranch
+"Scan periodically" or "Poll SCM").
 
 ## 6. Keep the tool list small (optional)
 
@@ -132,6 +171,9 @@ Presets: `dev`, `review`, `triage`, `ci`, `release`, `planning`, `security`, `ad
 | `not in GITHUB_ALLOWED_REPOS` | Add the repo to the allow-list, or remove the setting |
 | The assistant doesn't use the tools | Start a new session after adding the server. Mention "GitHub" and the repo in your question |
 | A tool is missing | It's hidden by `GITHUB_READ_ONLY=true` or by `GITHUB_TOOLSETS` |
+| Webhook deliveries time out | GitHub can't reach the URL (private network, firewall). See "Send GitHub webhooks to Jenkins" |
+| `evaluate option is not supported on this plan` | Ruleset dry run needs GitHub Enterprise; use `active` or `disabled` |
+| `Raw GraphQL is disabled while GITHUB_ALLOWED_REPOS is set` | By design: use the dedicated tools or `github_api_get` on `/repos/<allowed>/...` |
 
 ## 9. Stay safe
 
