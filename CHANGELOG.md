@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-20)
 
+- Setup for macOS, Linux and Windows (PowerShell) with per-OS animated demos; uv install per
+  OS, VS Code (`"servers"`) and Windows Cursor config paths
 - New `rulesets` group (9 tools): repo and org rulesets (create/update/delete with required PRs,
   status checks, signed commits, linear history, bypass actors), effective rules per branch,
   rule evaluations (blocked pushes), classic branch protection set/delete

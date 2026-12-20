@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gh-insights-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "An open-source Model Context Protocol (MCP) server for GitHub, with one-call insight tools"
 readme = "README.md"
 license = { text = "MIT" }
