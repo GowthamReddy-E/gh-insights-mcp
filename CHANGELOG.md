@@ -14,6 +14,8 @@
 - New `admin` preset; `security` preset includes `rulesets`. 210 tools in 20 groups
 - Audit log no longer masks booleans under secret-like names (`admins_can_bypass`,
   `secret_scanning`); secret values are still masked
+- Docs: rulesets and webhook-to-Jenkins guides in `docs/USAGE.md`, new example questions,
+  troubleshooting rows, review rules for the passthrough and secrets
 - Tested live: `scripts/live_admin_check.py` (52 calls, 45 tools, all ok). Not run live: team and
   org-member tools and `transfer_repo` (need an org), `set_custom_properties` (org repos only)
 

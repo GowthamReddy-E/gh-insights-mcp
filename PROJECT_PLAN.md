@@ -41,7 +41,7 @@ servers feel identical to use and maintain.
 
 ---
 
-## Status (2026-12-19)
+## Status (2026-12-20)
 
 | Phase | State |
 |-------|-------|
@@ -49,16 +49,20 @@ servers feel identical to use and maintain.
 | 1 Read-only MVP | ✅ done (105 read tools, 8 insight tools) |
 | 2 Write workflows | ✅ done (105 write/destructive tools, 6 prompts) |
 | 3 Enterprise & auth | ✅ done: GHES, GitHub App auth, allow-list, security tools, ETag cache. Remaining: GHES live test |
-| 4 Polish & distribution | 🟡 partial: streamable-http transport, release workflow. Remaining: PyPI, Docker, MCP registry, demo, resources, Jenkins bridge |
+| 4 Polish & distribution | 🟡 partial: streamable-http transport, release workflow, demos (macOS/Linux/Windows). Remaining: PyPI, Docker, MCP registry, resources, HTTP auth, Jenkins bridge |
+| 5 Administration | ✅ done: rulesets, branch protection, access, webhooks, deploy keys, environments, secrets, settings, Pages, API passthrough (live-tested: 52 calls ok) |
 
 Built: 210 tools in 20 groups (insights, users, repos, branches, code, issues, pulls, reviews,
 actions, releases, deployments, security, notifications, discussions, projects, orgs, gists,
-rulesets, admin, api), 277 tests, every tool covered. Python package `gh_insights_mcp`, command `gh-insights-mcp`.
+rulesets, admin, api), 278 tests, every tool covered. Python package `gh_insights_mcp`, command `gh-insights-mcp`.
 Scope grew beyond the first plan (§5) to cover Discussions, Projects v2, deployments and
-environments, gists, orgs and teams, and caches and runners.
+environments, gists, orgs and teams, caches and runners, rulesets and administration, and a
+REST/GraphQL passthrough for everything else.
 
-Next: live test against a real repo with a read-only fine-grained token, then a GHES instance;
-publish to PyPI; anonymous mode for public repos; Jenkins bridge (PR head SHA → Jenkins builds).
+Live-tested on github.com: read, write, Actions and admin checks (`scripts/live_*_check.py`).
+Next: release v0.2.0; auth for the streamable-http transport; live test of team/org tools (needs
+an org) and a GHES instance; publish to PyPI; Jenkins bridge (webhooks to Jenkins work today when
+GitHub can reach it, see docs/USAGE.md).
 
 ## 2. Tech stack
 

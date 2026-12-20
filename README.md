@@ -51,6 +51,7 @@ context small:
 | "Who should review `src/auth/`?" | `find_code_owners`: the matching CODEOWNERS rule plus the people who changed it most recently |
 | "How healthy is this repo?" | `repo_health`: CI pass rate, stale PRs, backlog, security alerts, community files |
 | "What happened this week?" | `summarize_activity`: merged PRs, issues opened and closed, releases, top contributors |
+| "Protect main: PRs, green CI, no force pushes" | `create_ruleset`: plain options (approvals, status checks, signed commits, linear history, bypass) instead of raw rule JSON; `get_branch_rules` shows what applies |
 
 Every response is compacted: user objects become logins, API self-links and node ids are dropped,
 and diffs, logs and lists are capped.
@@ -224,6 +225,11 @@ serves MCP over HTTP.
 - "Are we ready to release acme/cli? Draft the release notes."
 - "Any critical Dependabot alerts in acme/api?"
 - "Approve the pending production deployment for run 98765." *(destructive: you'll be asked)*
+- "Protect main in acme/api: PRs with 1 approval, CI must pass, no force pushes." *(ruleset)*
+- "Which rules apply to release/2.0, and why was my push blocked?"
+- "Create a webhook on acme/api that sends push and pull_request events to our Jenkins." *(full access)*
+- "Set the DEPLOY_TOKEN secret for the prod environment and require my approval to deploy."
+- "List our container packages." *(no dedicated tool: uses the API passthrough)*
 
 ## Configuration
 
