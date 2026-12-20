@@ -265,7 +265,8 @@ async def test_environment_resolves_user_and_team_reviewers():
 @respx.mock
 async def test_security_settings_get_and_set():
     respx.get(R).mock(return_value=httpx.Response(200, json={"security_and_analysis": {
-        "secret_scanning": {"status": "enabled"}}}))
+        "secret_scanning": {"status": "enabled"},
+        "dependabot_security_updates": {"status": "enabled"}}}))
     respx.get(f"{R}/vulnerability-alerts").mock(return_value=httpx.Response(404, json={}))
     respx.get(f"{R}/automated-security-fixes").mock(
         return_value=httpx.Response(200, json={"enabled": False}))
@@ -273,7 +274,7 @@ async def test_security_settings_get_and_set():
         return_value=httpx.Response(200, json={"enabled": True}))
     got = await call("get_security_settings", {"repo": "o/r"})
     assert got == {"dependabot_alerts": False, "dependabot_security_updates": False,
-                   "private_vulnerability_reporting": True, "secret_scanning": "enabled"}
+                   "private_vulnerability_reporting": True, "secret_scanning": True}
     alerts = respx.put(f"{R}/vulnerability-alerts").mock(return_value=httpx.Response(204))
     fixes = respx.put(f"{R}/automated-security-fixes").mock(return_value=httpx.Response(204))
     patch = respx.patch(R).mock(return_value=httpx.Response(200, json={}))

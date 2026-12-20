@@ -583,7 +583,7 @@ call is written to the audit log.
 | `set_secret` ✏️ | Create or update an encrypted secret (Actions, Dependabot or Codespaces) for a repo, a repo environment or an org (visibility applies to org secrets). The value is encrypted locally with GitHub's public key and never returned or logged. |
 | `delete_secret` 🛑 | Delete an encrypted secret. Workflows that use it will fail. Confirm with the user. |
 | `delete_actions_variable` 🛑 | Delete an Actions configuration variable from a repo or environment. Confirm. |
-| `get_security_settings` | Which security features are on for a repo: Dependabot alerts and security updates, secret scanning and push protection, private vulnerability reporting. |
+| `get_security_settings` | Which security features are on (true/false) for a repo: Dependabot alerts and security updates, secret scanning and push protection, private vulnerability reporting. |
 | `set_security_settings` ✏️ | Turn repo security features on or off (only the ones you pass). Security updates need Dependabot alerts on. Some features need GitHub Advanced Security on private repos. |
 | `get_actions_settings` | Actions settings of a repo: enabled, which actions are allowed, and the default GITHUB_TOKEN permissions for workflows. |
 | `set_actions_settings` ✏️ | Change Actions settings (only what you pass): enable/disable Actions, allowed actions, default GITHUB_TOKEN permissions ('read' is the safe default), and whether workflows may approve PRs. |

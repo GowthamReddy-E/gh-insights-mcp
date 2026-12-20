@@ -440,8 +440,9 @@ def register(t: Registrar) -> None:
 
     @t.read
     async def get_security_settings(ctx: Context, repo: str) -> dict:
-        """Which security features are on for a repo: Dependabot alerts and security updates,
-        secret scanning and push protection, private vulnerability reporting."""
+        """Which security features are on (true/false) for a repo: Dependabot alerts and
+        security updates, secret scanning and push protection, private vulnerability
+        reporting."""
         c = gh(ctx)
         base = c.repo(repo)
 
@@ -457,10 +458,11 @@ def register(t: Registrar) -> None:
             optional(c.get_json(f"{base}/automated-security-fixes", cache=False), {}),
             optional(c.get_json(f"{base}/private-vulnerability-reporting", cache=False), {})])
         sa = repo_data.get("security_and_analysis") or {}
-        return {"dependabot_alerts": alerts,
-                "dependabot_security_updates": (fixes or {}).get("enabled"),
-                "private_vulnerability_reporting": (pvr or {}).get("enabled"),
-                **{k: (v or {}).get("status") for k, v in sa.items()}}
+        out: dict[str, Any] = {k: (v or {}).get("status") == "enabled" for k, v in sa.items()}
+        out.update({"dependabot_alerts": alerts,
+                    "dependabot_security_updates": (fixes or {}).get("enabled"),
+                    "private_vulnerability_reporting": (pvr or {}).get("enabled")})
+        return out
 
     @t.write
     async def set_security_settings(

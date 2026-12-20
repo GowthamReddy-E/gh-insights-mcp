@@ -14,6 +14,8 @@
 - New `api` group (4 tools): REST and GraphQL passthrough for every other GitHub feature; respects
   read-only mode and `GITHUB_ALLOWED_REPOS`
 - New `admin` preset; `security` preset includes `rulesets`. 210 tools in 20 groups
+- `get_security_settings` returns true/false for every feature (GitHub's status strings no
+  longer override the Dependabot security-updates flag)
 - Audit log no longer masks booleans under secret-like names (`admins_can_bypass`,
   `secret_scanning`); secret values are still masked
 - Docs: rulesets and webhook-to-Jenkins guides in `docs/USAGE.md`, new example questions,
